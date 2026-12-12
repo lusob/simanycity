@@ -740,7 +740,7 @@ if (COVER) {
 #cover .tag{font-size:clamp(14px,2vw,20px);opacity:.92;margin:4px 0 14px;text-shadow:0 2px 12px #000a}
 #cover .panel{position:relative;z-index:2;width:min(980px,94vw);background:rgba(10,16,32,.62);backdrop-filter:blur(8px);border:1px solid #ffffff22;border-radius:18px;padding:12px 16px;box-shadow:0 20px 70px #0009;margin:auto 0 12px}
 #cover h4{margin:0 0 8px;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:#9fb4d8}
-#cover .cities{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 8px}#cover .cc{flex:none;min-width:118px}#cover .cities{scrollbar-width:thin;scrollbar-color:#4da3ff55 transparent}
+#cover .cities{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:7px;padding:2px 2px 10px}
 #cover .cc{background:#ffffff0f;border:1px solid #ffffff1c;border-radius:10px;padding:8px 10px;text-align:left;color:#fff;cursor:pointer;transition:.15s}
 #cover .cc:hover{background:#ffffff22;transform:translateY(-2px)}#cover .cc.on{background:#2b6fd6;border-color:#8fc2ff;box-shadow:0 0 0 2px #4da3ff66}
 #cover .cc b{display:block;font-size:14px}#cover .cc small{color:#b5c4e0;font-size:11px}
@@ -748,11 +748,13 @@ if (COVER) {
 #cover .mode{border:1px solid #ffffff26;border-radius:12px;padding:9px 12px;background:#ffffff0c;color:#fff;text-align:left;cursor:pointer;font-size:13px}
 #cover .mode b{display:block;font-size:16px;margin-bottom:3px}#cover .mode span{color:#b5c4e0}
 #cover .mode.p{background:linear-gradient(135deg,#2f7bff,#18b394);border-color:#fff6}#cover .mode.p span{color:#e8fff8}
+#cover .mode{position:relative;padding-right:34px}#cover .mode::after{content:'›';position:absolute;right:12px;top:50%;margin-top:-17px;font-size:34px;line-height:1;color:#fffc}#cover .mode:active{transform:scale(.98)}
+@media(max-width:820px){#cover .cities{grid-template-columns:repeat(3,1fr);gap:6px}#cover .cc{padding:7px 6px;text-align:center;min-width:0}#cover .cc b{font-size:13px}#cover .cc small{display:none}}
 #cover .mode:hover{transform:translateY(-2px);filter:brightness(1.12)}#cover .mode:disabled{opacity:.4;cursor:default;transform:none}
 body.cvon #top,body.cvon #tools,body.cvon #rcol,body.cvon #mini,body.cvon #tut,body.cvon #hl{display:none!important}
 #cover .foot{position:relative;z-index:2;color:#ffffffaa;font-size:11px;margin:0 0 14px;text-align:center}`;
   document.head.appendChild(st); document.body.classList.add('cvon'); setTimeout(() => resize(), 50);
-  const cv0 = document.createElement('div'); cv0.id = 'cover'; let sel = localStorage.getItem('sac_city') && REG[localStorage.getItem('sac_city')] ? localStorage.getItem('sac_city') : 'barcelona';
+  const cv0 = document.createElement('div'); cv0.id = 'cover'; let sel = CITY;
   const sky = Array.from({ length: 60 }, () => `<i class="star" style="left:${Math.random() * 100}%;top:${Math.random() * 45}%;animation-delay:${Math.random() * 3}s"></i>`).join('');
   const sk = Array.from({ length: 26 }, (_, q) => { const h = 24 + Math.random() * 76 * (1 - Math.abs(q - 13) / 22); return `<i class="b${Math.random() < .3 ? ' f' : ''}" style="height:${h}%;animation-delay:${(Math.abs(q - 13) * .07 + Math.random() * .3).toFixed(2)}s;opacity:${.55 + Math.random() * .45}"></i>`; }).join('');
   let saved = null; try { const raw = localStorage.getItem('simanycity'); if (raw) saved = JSON.parse(raw); } catch (e) { }
@@ -767,7 +769,8 @@ body.cvon #top,body.cvon #tools,body.cvon #rcol,body.cvon #mini,body.cvon #tut,b
   document.body.appendChild(cv0);
   
   const cc = cv0.querySelector('#cvCities');
-  for (const id in REG) { const l = (REG[id].landmarks || []).find(x => x[5]); const b = document.createElement('button'); b.className = 'cc' + (id === sel ? ' on' : ''); b.innerHTML = `<b>${REG[id].name}</b><small>★ ${l ? l[5] : tr('Centro')}</small>`; b.onclick = () => { sel = id; cc.querySelectorAll('.cc').forEach(x => x.classList.remove('on')); b.classList.add('on'); }; cc.appendChild(b); }
+  const ORDER = ['paris', 'nuevayork', 'londres', 'tokio', 'sanfrancisco', 'barcelona', 'madrid', 'berlin', 'lisboa', 'amsterdam', 'estambul', 'sidney', 'losangeles', 'chicago', 'mexico', 'buenosaires', 'moscu'];
+  for (const id of [...ORDER.filter(x => REG[x]), ...Object.keys(REG).filter(x => !ORDER.includes(x))]) { const l = (REG[id].landmarks || []).find(x => x[5]); const b = document.createElement('button'); b.className = 'cc' + (id === sel ? ' on' : ''); b.innerHTML = `<b>${REG[id].name}</b><small>★ ${l ? l[5] : tr('Centro')}</small>`; b.onclick = () => { sel = id; cc.querySelectorAll('.cc').forEach(x => x.classList.remove('on')); b.classList.add('on'); }; cc.appendChild(b); }
   cv0.querySelectorAll('.mode').forEach(b => b.onclick = () => { const m = b.dataset.m; if (m === 'load') { localStorage.setItem('sac_city', saved.city || sel); location.search = '?city=' + (saved.city || sel) + '&autoload=1&play=1'; return; } localStorage.setItem('sac_city', sel); location.search = '?city=' + sel + '&play=1&mode=' + m; });
   cv0.querySelector('.hero').insertAdjacentHTML('beforeend', tr('<div class="tag" id="cvLoad" style="font-size:12px;opacity:.7;margin:-12px 0 12px">Sobrevolando ') + CI.name + '…</div>');
 }
