@@ -1,6 +1,6 @@
-import { LIB } from './landmarks.js?v=9';
-import { geocode, liveTile, blankTile } from './live.js?v=9';
-import { tr, trn, LANG, LOC, localizeReg, applyDOM, setLang } from './i18n.js?v=9';
+import { LIB } from './landmarks.js?v=10';
+import { geocode, liveTile, blankTile } from './live.js?v=10';
+import { tr, trn, LANG, LOC, localizeReg, applyDOM, setLang } from './i18n.js?v=10';
 import * as THREE from './vendor/three.module.js';
 const $ = id => document.getElementById(id);
 let N = 128, NN = N * N, NC = N / 16; const CELL = 16, CH = 16;
@@ -855,10 +855,21 @@ function navModal() {
 $('bNav').onclick = navModal;
 
 // ================= ajustes =================
+async function shareCity() {
+  const q = new URLSearchParams(), b = location.origin + location.pathname;
+  if (CITY === 'live') { q.set('city', 'live'); q.set('live', CEN.map(v => v.toFixed(5)).join(',')); q.set('name', CI.name); }
+  else if (CITY === 'blank') { q.set('city', 'blank'); q.set('name', CI.name); q.set('mode', 'blank'); }
+  else { q.set('city', CITY); q.set('c', CEN.map(v => v.toFixed(5)).join(',')); }
+  q.set('play', '1'); q.set('notut', '1'); if (CITY !== 'blank' && S.D) q.set('mode', 'district');
+  const url = b + '?' + q.toString(), text = tr`Juego en ${CI.name} con ${S.pop.toLocaleString(LOC)} habitantes en SimAnyCity`;
+  try { if (navigator.share) { await navigator.share({ title: 'SimAnyCity', text, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text + ' ' + url); msg(tr('Enlace copiado'), 2500); } catch (e) { prompt(tr('Copia este enlace'), url); }
+}
 function setModal() {
   const row = (t, d, id, label, on) => `<div class="setrow"><div><b>${t}</b><small>${d}</small></div><button id="${id}" class="${on ? 'on' : ''}">${label}</button></div>`;
   modal(tr`<h2>⚙ Ajustes</h2><h3>Gráficos</h3>${row(tr('Calidad'), tr('Ligero ahorra batería y es lo mejor en móvil (recarga la página).'), 'sQ', LITE ? tr('Ligero') : tr('Alto'), false)}${row(tr('Sombras'), tr('Más realismo, más consumo.'), 'sSh', shadows ? tr('Activadas') : tr('Apagadas'), shadows)}<h3>Animaciones</h3>${row(tr('Efectos y animaciones'), tr('Confeti, carteles, números que parpadean, avisos rojos y vuelos de cámara suaves. Apágalas para ir más ligero o si te marean.'), 'sFx', FXON ? tr('Activadas') : tr('Apagadas'), FXON)}<h3>Ambiente</h3>${row(tr('Noche'), tr('Cambia entre día y noche.'), 'sNi', night ? tr('Noche') : tr('Día'), night)}${row(tr('Ciclo automático'), tr('El día y la noche se alternan solos.'), 'sCy', cycle ? tr('Activado') : tr('Apagado'), cycle)}<h3>Partida</h3>${row(tr('Guardar'), tr('En este navegador (se mantiene al cerrar).'), 'sSv', tr('💾 Guardar'), false)}${row(tr('Cargar'), tr('Recupera la última partida guardada.'), 'sLd', tr('📂 Cargar'), false)}${row('Portada', tr('Vuelve a elegir ciudad y modo.'), 'sHm', tr('🏠 Portada'), false)}${row(tr('Guía'), tr('Controles, cómo se juega y tutorial.'), 'sHp', tr('? Abrir'), false)}<div class="btns"><button id="sX" class="btn-p">Cerrar</button></div>`);
   document.querySelector('#modalBox .btns').insertAdjacentHTML('beforebegin', `<h3>${LANG === 'es' ? 'Idioma' : 'Language'}</h3><div class="setrow"><div><b>Español / English</b><small>${LANG === 'es' ? 'Por defecto usa el idioma del navegador.' : 'Uses your browser language by default.'}</small></div><button id="sLg" class="on">${LANG === 'es' ? 'Español' : 'English'}</button></div>`); $('sLg').onclick = () => setLang(LANG === 'es' ? 'en' : 'es');
+  document.querySelector('#modalBox .btns').insertAdjacentHTML('beforebegin', `<h3>${tr('Compartir')}</h3>` + row(tr('Compartir ciudad'), tr('Envía un enlace al mismo lugar (no incluye tus edificios).'), 'sSn', tr('🔗 Compartir'), true)); $('sSn').onclick = shareCity;
   const go = (id, f, keep) => $(id).onclick = () => { f(); if (keep) setModal(); else closeModal(); };
   go('sQ', () => $('bQ').click()); go('sFx', () => { FXON = !FXON; localStorage.setItem('sac_fx', FXON ? 'on' : 'off'); document.body.classList.toggle('noanim', !FXON); }, 1); go('sSh', () => $('bSh').click(), 1); go('sNi', () => $('bNight').click(), 1); go('sCy', () => $('bCycle').click(), 1);
   go('sSv', () => $('bSave').click(), 1); go('sLd', () => $('bLoad').click()); go('sHm', () => $('bHome').click()); $('sHp').onclick = () => { closeModal(); openHelp(); }; $('sX').onclick = closeModal;
