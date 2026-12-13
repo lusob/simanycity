@@ -123,3 +123,20 @@ export async function liveTile(lat, lon, halfKm = 1.7, onStatus) {
   tile.stats = { blds: tile.blds.length, roads: tile.roads.length };
   return { meta: { name: 'live', lat0: lat, lon0: lon, T: 1000, tiles: {} }, tile };
 }
+
+// Terreno procedural para "Crear mi ciudad": río sinuoso, un lago y bosques; el centro (±600 m) queda llano.
+export function blankTile(name) {
+  let h = 1779033703; for (const ch of name) { h = Math.imul(h ^ ch.charCodeAt(0), 3432918353); h = h << 13 | h >>> 19; }
+  let st = h >>> 0; const rnd = () => { st = (st + 0x6D2B79F5) >>> 0; let t = st; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const th = rnd() * Math.PI, cs = Math.cos(th), sn = Math.sin(th), rot = (x, z) => [x * cs - z * sn, x * sn + z * cs];
+  const off = (rnd() < .5 ? -1 : 1) * (750 + rnd() * 450), A = 120 + rnd() * 160, f = .0016 + rnd() * .0018, ph = rnd() * 6.28, wd = 30 + rnd() * 40;
+  const up = [], dn = []; for (let x = -2200; x <= 2200; x += 80) { const y = off + A * Math.sin(x * f + ph), w = wd * (1 + .3 * Math.sin(x * .004 + ph)); up.push(rot(x, y - w)); dn.push(rot(x, y + w)); }
+  const river = up.concat(dn.reverse()); river.push(river[0]);
+  const blob = (cx, cz, r, n = 14) => { const o = []; for (let i = 0; i < n; i++) { const a = i / n * 6.283, rr = r * (.7 + rnd() * .5); o.push([cx + Math.cos(a) * rr, cz + Math.sin(a) * rr]); } o.push(o[0]); return o; };
+  const far = (min) => { for (;;) { const x = (rnd() - .5) * 2800, z = (rnd() - .5) * 2800; if (Math.hypot(x, z) > min) return [x, z]; } };
+  const tile = { roads: [], blds: [], water: [[flat(river), []]], wlines: [], green: [], rails: [], trees: [], zones: [], stats: {} };
+  const [lx, lz] = far(900); tile.water.push([flat(blob(lx, lz, 180 + rnd() * 160, 18)), []]);
+  for (let i = 0; i < 5; i++) { const [x, z] = far(550); tile.green.push(['w', flat(blob(x, z, 150 + rnd() * 200, 12))]); }
+  for (let i = 0; i < 3; i++) { const [x, z] = far(350); tile.green.push(['g', flat(blob(x, z, 70 + rnd() * 60, 10))]); }
+  return { meta: { name: 'blank', lat0: 0, lon0: 0, T: 1000, tiles: {} }, tile };
+}
