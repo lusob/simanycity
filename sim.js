@@ -1,6 +1,6 @@
-import { LIB } from './landmarks.js?v=4';
-import { geocode, liveTile, blankTile } from './live.js?v=4';
-import { tr, trn, LANG, LOC, localizeReg, applyDOM, setLang } from './i18n.js?v=4';
+import { LIB } from './landmarks.js?v=5';
+import { geocode, liveTile, blankTile } from './live.js?v=5';
+import { tr, trn, LANG, LOC, localizeReg, applyDOM, setLang } from './i18n.js?v=5';
 import * as THREE from './vendor/three.module.js';
 const $ = id => document.getElementById(id);
 let N = 128, NN = N * N, NC = N / 16; const CELL = 16, CH = 16;
@@ -749,6 +749,7 @@ if (COVER) {
 #cover h4{margin:0 0 8px;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:#9fb4d8}
 #cover .srch{display:flex;gap:6px;margin-bottom:8px}#cover .srch input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid #ffffff33;background:#ffffff14;color:#fff;font-size:15px}#cover .srch button{padding:0 14px;border-radius:10px;border:1px solid #ffffff33;background:#2b6fd6;color:#fff;font-size:14px}#cover #cvName{width:100%;box-sizing:border-box;margin:0 0 8px;padding:9px 12px;border-radius:10px;border:1px solid #ffffff33;background:#ffffff14;color:#fff;font-size:14px}#cover #cvLoc{background:#ffffff1a;font-size:18px}
 #cover #cvRes button{display:block;width:100%;text-align:left;margin:0 0 4px;padding:8px 10px;border-radius:8px;border:1px solid #ffffff1c;background:#ffffff0f;color:#fff;font-size:12px}#cover #cvSel{margin:0 0 8px;font-size:13px;color:#bfe3ff}#cover #cvSel b{color:#fff}#cover #cvSel button{margin-left:8px;background:none;border:1px solid #fff4;color:#fff;border-radius:6px;padding:1px 8px}
+#cover .back{background:none;border:0;color:#9fc4ff;font-size:14px;padding:2px 0 8px;cursor:pointer}#cover .tgt{margin:0 0 8px;font-size:15px;color:#bfe3ff}#cover .tgt b{color:#fff}#cover .tgt small{display:block;font-size:12px;opacity:.8}#cover .cvin{width:100%;box-sizing:border-box;margin:8px 0 2px;padding:10px 12px;border-radius:10px;border:1px solid #ffffff33;background:#ffffff14;color:#fff;font-size:15px}#cover .mode{display:block;width:100%;margin:0 0 8px}#cover .modes .mode.d span,#cover .mode.d span{display:block!important;font-size:12px;margin-top:2px}
 #cover .cities{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:7px;padding:2px 2px 10px}
 #cover .cc{background:#ffffff0f;border:1px solid #ffffff1c;border-radius:10px;padding:8px 10px;text-align:left;color:#fff;cursor:pointer;transition:.15s}
 #cover .cc:hover{background:#ffffff22;transform:translateY(-2px)}#cover .cc.on{background:#2b6fd6;border-color:#8fc2ff;box-shadow:0 0 0 2px #4da3ff66}
@@ -767,37 +768,60 @@ body.cvon #top,body.cvon #tools,body.cvon #rcol,body.cvon #mini,body.cvon #tut,b
   const sky = Array.from({ length: 60 }, () => `<i class="star" style="left:${Math.random() * 100}%;top:${Math.random() * 45}%;animation-delay:${Math.random() * 3}s"></i>`).join('');
   const sk = Array.from({ length: 26 }, (_, q) => { const h = 24 + Math.random() * 76 * (1 - Math.abs(q - 13) / 22); return `<i class="b${Math.random() < .3 ? ' f' : ''}" style="height:${h}%;animation-delay:${(Math.abs(q - 13) * .07 + Math.random() * .3).toFixed(2)}s;opacity:${.55 + Math.random() * .45}"></i>`; }).join('');
   let saved = null; try { const raw = localStorage.getItem('simanycity'); if (raw) saved = JSON.parse(raw); } catch (e) { }
-  cv0.innerHTML = tr`<div class="sky">${sky}<div class="sun"></div><div class="skyline">${sk}</div></div>
-  <div class="hero"><h1>Sim<b>Any</b>City</h1><div class="tag">Construye y gestiona cualquier ciudad real del mundo, con sus calles, sus barrios y sus monumentos</div></div>
-  <div class="panel"><div class="srch"><input id="cvQ" type="search" enterkeyhint="search" placeholder="🔎 Busca tu barrio, ciudad o dirección…"><button id="cvGo">Buscar</button><button id="cvLoc" title="Mi ubicación">📍</button></div><div id="cvRes"></div><div id="cvSel"></div><input id="cvName" maxlength="40" placeholder="✏️ Ponle nombre a tu ciudad (opcional)"><h4>1 · Elige tu ciudad</h4><div class="cities" id="cvCities"></div>
-  <h4 style="margin-top:6px">2 · Elige cómo jugar</h4><div class="modes">
-  <button class="mode p" data-m="district"><b>🗺 Distrito estratégico</b><span>Puerto, aeropuerto, polígono, centro turístico… Un barrio de 1,9 km desde cero con objetivos propios. Recomendado.</span></button>
-  <button class="mode" data-m="city"><b>🏙 Ciudad completa</b><span>Toda la ciudad ya construida (cientos de miles de habitantes). Haz que crezca sin arruinarla.</span></button>
-  <button class="mode" data-m="blank"><b>🌱 Crear mi ciudad</b><span>Terreno en blanco con río y bosques: ponle nombre y constrúyela desde cero.</span></button>
-  <button class="mode" data-m="load" ${saved ? '' : 'disabled'}><b>📂 Continuar partida</b><span>${saved ? tr('Sigue donde lo dejaste') + (saved.city && REG[saved.city] ? ' en ' + REG[saved.city].name : '') : tr('No hay partida guardada')}</span></button></div></div>
-  <div class="foot">Datos © colaboradores de OpenStreetMap (ODbL) · Mapas reales, simulación propia · Pulsa ? dentro del juego para la guía</div>`;
+  cv0.innerHTML = `<div class="sky">${sky}<div class="sun"></div><div class="skyline">${sk}</div></div>
+  <div class="hero"><h1>Sim<b>Any</b>City</h1><div class="tag">${tr('Construye y gestiona cualquier ciudad real del mundo, con sus calles, sus barrios y sus monumentos')}</div></div>
+  <div class="panel" id="cvP"></div>
+  <div class="foot">${tr('Datos © colaboradores de OpenStreetMap (ODbL) · Mapas reales, simulación propia · Pulsa ? dentro del juego para la guía')}</div>`;
   document.body.appendChild(cv0);
-  
-  const cc = cv0.querySelector('#cvCities');
+  const P = $('cvP'), clean = x => String(x).replace(/[<>&"'`]/g, '').trim();
   const ORDER = ['paris', 'nuevayork', 'londres', 'tokio', 'sanfrancisco', 'barcelona', 'madrid', 'berlin', 'lisboa', 'amsterdam', 'estambul', 'sidney', 'losangeles', 'chicago', 'mexico', 'buenosaires', 'moscu'];
-  for (const id of [...ORDER.filter(x => REG[x]), ...Object.keys(REG).filter(x => !ORDER.includes(x))]) { const l = (REG[id].landmarks || []).find(x => x[5]); const b = document.createElement('button'); b.className = 'cc' + (id === sel ? ' on' : ''); b.innerHTML = `<b>${REG[id].name}</b><small>★ ${l ? l[5] : tr('Centro')}</small>`; b.onclick = () => { sel = id; cc.querySelectorAll('.cc').forEach(x => x.classList.remove('on')); b.classList.add('on'); }; cc.appendChild(b); }
-  const cq = () => { const v = $('cvName').value.trim(); return v ? '&cname=' + encodeURIComponent(v) : ''; };
-  let custom = null; const hav = (la, lo, a2, b2) => Math.hypot((lo - b2) * 111320 * Math.cos(la * Math.PI / 180), (la - a2) * 111320);
+  const hav = (la, lo, a2, b2) => Math.hypot((lo - b2) * 111320 * Math.cos(la * Math.PI / 180), (la - a2) * 111320);
+  const mk = (cls, html, fn) => { const b = document.createElement('button'); b.className = cls; b.innerHTML = html; b.onclick = fn; return b; };
+  const row = (ic, t, d, fn, p, dd) => mk('mode' + (p ? ' p' : '') + (dd ? ' d' : ''), `<b>${ic} ${t}</b><span>${d}</span>`, fn);
+  const backB = to => mk('back', '‹ ' + tr('Volver'), () => view(to));
+  const nameBox = () => { const i = document.createElement('input'); i.id = 'cvName'; i.maxLength = 40; i.placeholder = tr('✏️ Nombre de tu ciudad (opcional)'); i.className = 'cvin'; return i; };
+  const goTarget = (t, m) => {
+    const cn = clean(($('cvName') || { value: '' }).value), cq = cn ? '&cname=' + encodeURIComponent(cn) : '';
+    if (t.live) location.search = `?city=live&live=${t.lat.toFixed(5)},${t.lon.toFixed(5)}&name=${encodeURIComponent(clean(t.name.split(',')[0]))}&play=1&notut=1&mode=${m}` + cq;
+    else if (t.lat != null) location.search = `?city=${t.city}&play=1&notut=1&c=${t.lat.toFixed(5)},${t.lon.toFixed(5)}&goto=${t.lat.toFixed(5)},${t.lon.toFixed(5)}&mode=${m}` + cq;
+    else { localStorage.setItem('sac_city', t.city); location.search = `?city=${t.city}&play=1&mode=${m}` + cq; }
+  };
   const setCustom = r => {
     let best = null, bd = 1e12;
-    for (const id in REG) { if (id === 'live') continue; const c = REG[id]; for (const [la, lo] of [c.center, ...Object.values(c.places), ...(c.landmarks || []).map(l => [l[0], l[1]])]) { const d = hav(r.lat, r.lon, la, lo); if (d < bd) { bd = d; best = id; } } }
-    custom = bd <= 3000 ? { city: best, lat: r.lat, lon: r.lon, name: r.name } : { live: 1, lat: r.lat, lon: r.lon, name: r.name };
-    $('cvRes').innerHTML = ''; $('cvSel').innerHTML = '📍 <b></b>' + (custom.live ? ' · ' + tr('mapa generado en directo (experimental)') : '') + '<button id="cvX">✕</button>'; $('cvSel').querySelector('b').textContent = r.name.split(',').slice(0, 2).join(',');
-    $('cvX').onclick = () => { custom = null; $('cvSel').innerHTML = ''; };
+    for (const id in REG) { if (id === 'live' || id === 'blank') continue; const c = REG[id]; for (const [la, lo] of [c.center, ...Object.values(c.places), ...(c.landmarks || []).map(l => [l[0], l[1]])]) { const d = hav(r.lat, r.lon, la, lo); if (d < bd) { bd = d; best = id; } } }
+    view('mode', bd <= 3000 ? { city: best, lat: r.lat, lon: r.lon, name: r.name } : { live: 1, lat: r.lat, lon: r.lon, name: r.name }, 'place');
   };
-  const doSearch = async () => {
-    const q = $('cvQ').value.trim(); if (q.length < 2) return; $('cvRes').innerHTML = '<div class="sub">…</div>';
-    try { const rs = await geocode(q); $('cvRes').innerHTML = ''; if (!rs.length) { $('cvRes').innerHTML = '<div class="sub">' + tr('Sin resultados.') + '</div>'; return; } for (const r of rs) { const b = document.createElement('button'); b.textContent = r.name; b.onclick = () => setCustom(r); $('cvRes').appendChild(b); } }
-    catch (e) { $('cvRes').innerHTML = '<div class="sub">' + tr('No se pudo buscar ahora mismo.') + '</div>'; }
-  };
-  $('cvGo').onclick = doSearch; $('cvQ').onkeydown = e => { if (e.key === 'Enter') doSearch(); };
-  $('cvLoc').onclick = () => { if (!navigator.geolocation) return; $('cvSel').textContent = '…'; navigator.geolocation.getCurrentPosition(p => setCustom({ lat: p.coords.latitude, lon: p.coords.longitude, name: tr('Mi ubicación') }), () => { $('cvSel').textContent = tr('No se pudo obtener tu ubicación.'); }, { timeout: 12000 }); };
-  cv0.querySelectorAll('.mode').forEach(b => b.onclick = () => { const m = b.dataset.m; if (m === 'blank') { const v = $('cvName').value.trim().replace(/[<>&"'`]/g, ''); location.search = '?city=blank&name=' + encodeURIComponent(v || tr('Mi ciudad')) + '&play=1&notut=1&mode=blank'; return; } if (custom && m !== 'load') { const nm = encodeURIComponent(custom.name.split(',')[0]); location.search = (custom.live ? `?city=live&live=${custom.lat.toFixed(5)},${custom.lon.toFixed(5)}&name=${nm}&play=1&notut=1&mode=${m}` : `?city=${custom.city}&play=1&notut=1&c=${custom.lat.toFixed(5)},${custom.lon.toFixed(5)}&goto=${custom.lat.toFixed(5)},${custom.lon.toFixed(5)}&mode=${m}`) + cq(); return; } if (m === 'load') { localStorage.setItem('sac_city', saved.city || sel); location.search = '?city=' + (saved.city || sel) + (saved.city === 'live' ? '&live=' + saved.cen.join(',') + '&name=' + encodeURIComponent(saved.place || '') : saved.city === 'blank' ? '&name=' + encodeURIComponent(saved.place || '') : (saved.place && REG[saved.city] && saved.place !== REG[saved.city].name ? '&cname=' + encodeURIComponent(saved.place) : '')) + '&autoload=1&play=1'; return; } localStorage.setItem('sac_city', sel); location.search = '?city=' + sel + '&play=1&mode=' + m + cq(); });
+  function view(v, t, from) {
+    P.innerHTML = '';
+    if (v === 'home') {
+      P.append(
+        row('📍', tr('Jugar en mi barrio'), tr('Busca una dirección o usa tu ubicación.'), () => view('place'), true),
+        row('🏙', tr('Elegir una ciudad famosa'), tr('17 ciudades con sus monumentos.'), () => view('cities')),
+        row('🌱', tr('Crear mi ciudad'), tr('Terreno en blanco con río y bosques.'), () => view('create')));
+      if (saved) P.append(row('📂', tr('Continuar partida'), tr('Sigue donde lo dejaste') + (saved.city && REG[saved.city] ? ' · ' + REG[saved.city].name : ''), () => { localStorage.setItem('sac_city', saved.city || sel); location.search = '?city=' + (saved.city || sel) + (saved.city === 'live' ? '&live=' + saved.cen.join(',') + '&name=' + encodeURIComponent(saved.place || '') : saved.city === 'blank' ? '&name=' + encodeURIComponent(saved.place || '') : (saved.place && REG[saved.city] && saved.place !== REG[saved.city].name ? '&cname=' + encodeURIComponent(saved.place) : '')) + '&autoload=1&play=1'; }));
+    } else if (v === 'cities') {
+      const g = document.createElement('div'); g.className = 'cities';
+      for (const id of [...ORDER.filter(x => REG[x]), ...Object.keys(REG).filter(x => !ORDER.includes(x) && x !== 'live' && x !== 'blank')]) g.append(mk('cc' + (id === sel ? ' on' : ''), `<b>${REG[id].name}</b>`, () => { sel = id; view('mode', { city: id, name: REG[id].name }, 'cities'); }));
+      P.append(backB('home'), g);
+    } else if (v === 'place') {
+      const sr = document.createElement('div'); sr.className = 'srch'; const q = document.createElement('input'); q.id = 'cvQ'; q.type = 'search'; q.enterkeyhint = 'search'; q.placeholder = tr('🔎 Busca tu barrio, ciudad o dirección…');
+      const res = document.createElement('div'); res.id = 'cvRes';
+      const go = async () => { const t = q.value.trim(); if (t.length < 2) return; res.innerHTML = '<div class="sub">…</div>'; try { const rs = await geocode(t); res.innerHTML = ''; if (!rs.length) { res.innerHTML = '<div class="sub">' + tr('Sin resultados.') + '</div>'; return; } for (const r of rs) res.append(mk('', clean(r.name), () => setCustom(r))); } catch (e) { res.innerHTML = '<div class="sub">' + tr('No se pudo buscar ahora mismo.') + '</div>'; } };
+      q.onkeydown = e => { if (e.key === 'Enter') go(); };
+      sr.append(q, mk('', tr('Buscar'), go));
+      const loc = row('📍', tr('Usar mi ubicación'), '', () => { if (!navigator.geolocation) return; loc.querySelector('b').textContent = '…'; navigator.geolocation.getCurrentPosition(p => setCustom({ lat: p.coords.latitude, lon: p.coords.longitude, name: tr('Mi ubicación') }), () => { loc.querySelector('b').textContent = tr('No se pudo obtener tu ubicación.'); }, { timeout: 12000 }); }, true);
+      P.append(backB('home'), loc, sr, res);
+    } else if (v === 'create') {
+      const n = nameBox(); n.placeholder = tr('Nombre de tu ciudad'); n.autofocus = true;
+      P.append(backB('home'), n, row('🌱', tr('Crear'), tr('Terreno en blanco con río y bosques.'), () => { location.search = '?city=blank&name=' + encodeURIComponent(clean(n.value) || tr('Mi ciudad')) + '&play=1&notut=1&mode=blank'; }, true, true));
+    } else if (v === 'mode') {
+      const h = document.createElement('div'); h.className = 'tgt'; h.innerHTML = '📍 <b></b>' + (t.live ? '<small></small>' : ''); h.querySelector('b').textContent = clean(t.name.split(',').slice(0, 2).join(',')); if (t.live) h.querySelector('small').textContent = tr('mapa generado en directo (experimental)');
+      P.append(backB(from || 'home'), h,
+        row('🗺', tr('Distrito estratégico'), tr('Un barrio de 1,9 km desde cero con objetivos propios. Recomendado.'), () => goTarget(t, 'district'), true, true),
+        row('🏙', tr('Ciudad completa'), tr('Toda la zona ya construida. Haz que crezca sin arruinarla.'), () => goTarget(t, 'city'), false, true), nameBox());
+    }
+  }
+  view('home');
   cv0.querySelector('.hero').insertAdjacentHTML('beforeend', tr('<div class="tag" id="cvLoad" style="font-size:12px;opacity:.7;margin:-12px 0 12px">Sobrevolando ') + CI.name + '…</div>');
 }
 
