@@ -4,7 +4,7 @@ const HW = {
   motorway: [18, 'a'], trunk: [16, 'a'], primary: [14, 'a'], secondary: [12, 'b'], tertiary: [10, 'b'], residential: [7, 'c'], unclassified: [7, 'c'], living_street: [6, 'c'],
   pedestrian: [5, 'd'], service: [4, 'd'], motorway_link: [8, 'a'], trunk_link: [8, 'a'], primary_link: [8, 'b'], secondary_link: [7, 'b'], tertiary_link: [6, 'b']
 };
-const MIRRORS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
+const MIRRORS = ['https://overpass-api.de/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
 const KY = 111320;
 
 export async function geocode(q) {
@@ -14,7 +14,7 @@ export async function geocode(q) {
 }
 
 async function overpass(bb) {
-  const ql = `[out:json][timeout:60];(
+  const ql = `[out:json][timeout:50];(
  way["highway"~"^(${Object.keys(HW).join('|')})$"]${bb};
  way["building"]${bb}; relation["building"]${bb};
  way["railway"~"^(rail|light_rail|tram)$"]${bb};
@@ -23,18 +23,18 @@ async function overpass(bb) {
  way["landuse"~"^(forest|grass|recreation_ground|village_green|cemetery|reservoir|industrial|commercial|retail)$"]${bb};
  way["leisure"~"^(park|garden|playground|pitch|stadium)$"]${bb}; relation["leisure"="park"]${bb};
  way["aeroway"~"^(aerodrome|apron|terminal)$"]${bb}; way["amenity"~"^(university|college|hospital)$"]${bb};
-);out geom tags;`;
-  let last = null;
+);out geom qt;`;
+  const errs = [];
   for (const url of MIRRORS) {
     try {
-      const ac = new AbortController(), to = setTimeout(() => ac.abort(), 45000);
+      const ac = new AbortController(), to = setTimeout(() => ac.abort(), 75000);
       const r = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(ql), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: ac.signal }); clearTimeout(to);
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const d = JSON.parse(await r.text()); if (!Array.isArray(d.elements)) throw new Error(d.error || 'respuesta inválida');
       return d;
-    } catch (e) { last = e; }
+    } catch (e) { errs.push(new URL(url).host + ': ' + (e.name === 'AbortError' ? 'timeout' : e.message)); }
   }
-  throw new Error('overpass: ' + (last && last.message));
+  throw new Error(errs.join(' | '));
 }
 
 function simplify(p, eps) {
