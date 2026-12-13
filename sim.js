@@ -1,6 +1,6 @@
-import { LIB } from './landmarks.js?v=7';
-import { geocode, liveTile, blankTile } from './live.js?v=7';
-import { tr, trn, LANG, LOC, localizeReg, applyDOM, setLang } from './i18n.js?v=7';
+import { LIB } from './landmarks.js?v=8';
+import { geocode, liveTile, blankTile } from './live.js?v=8';
+import { tr, trn, LANG, LOC, localizeReg, applyDOM, setLang } from './i18n.js?v=8';
 import * as THREE from './vendor/three.module.js';
 const $ = id => document.getElementById(id);
 let N = 128, NN = N * N, NC = N / 16; const CELL = 16, CH = 16;
@@ -822,7 +822,6 @@ body.cvon #top,body.cvon #tools,body.cvon #rcol,body.cvon #mini,body.cvon #tut,b
     } else if (v === 'mode') {
       const h = document.createElement('div'); h.className = 'tgt'; h.innerHTML = '📍 <b></b>' + (t.live ? '<small></small>' : ''); h.querySelector('b').textContent = clean(t.name.split(',').slice(0, 2).join(',')); if (t.live) h.querySelector('small').textContent = tr('mapa generado en directo (experimental)');
       P.append(backB(from || 'home'), h,
-        nameBox(),
         row('🗺', tr('Distrito estratégico'), tr('Un barrio de 1,9 km desde cero con objetivos propios. Recomendado.'), () => goTarget(t, 'district'), true, true),
         row('🏙', tr('Ciudad completa'), tr('Toda la zona ya construida. Haz que crezca sin arruinarla.'), () => goTarget(t, 'city'), false, true));
     }
