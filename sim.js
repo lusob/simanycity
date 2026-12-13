@@ -1,6 +1,6 @@
-import { LIB } from './landmarks.js?v=8';
-import { geocode, liveTile, blankTile } from './live.js?v=8';
-import { tr, trn, LANG, LOC, localizeReg, applyDOM, setLang } from './i18n.js?v=8';
+import { LIB } from './landmarks.js?v=9';
+import { geocode, liveTile, blankTile } from './live.js?v=9';
+import { tr, trn, LANG, LOC, localizeReg, applyDOM, setLang } from './i18n.js?v=9';
 import * as THREE from './vendor/three.module.js';
 const $ = id => document.getElementById(id);
 let N = 128, NN = N * N, NC = N / 16; const CELL = 16, CH = 16;
@@ -798,8 +798,7 @@ body.cvon #top,body.cvon #tools,body.cvon #rcol,body.cvon #mini,body.cvon #tut,b
     if (v === 'home') {
       P.append(
         row('📍', tr('Jugar en mi barrio'), tr('Busca una dirección o usa tu ubicación.'), () => view('place'), true),
-        quick(),
-        row('🏙', tr('Más ciudades famosas'), tr('17 ciudades con sus monumentos.'), () => view('cities')),
+        row('🏙', tr('Elegir una ciudad famosa'), tr('17 ciudades con sus monumentos.'), () => view('cities')),
         row('🌱', tr('Crear mi ciudad'), tr('Terreno en blanco con río y bosques.'), () => view('create')));
       if (saved) P.append(row('📂', tr('Continuar partida'), tr('Sigue donde lo dejaste') + (saved.city && REG[saved.city] ? ' · ' + REG[saved.city].name : ''), () => { localStorage.setItem('sac_city', saved.city || sel); location.search = '?city=' + (saved.city || sel) + (saved.city === 'live' ? '&live=' + saved.cen.join(',') + '&name=' + encodeURIComponent(saved.place || '') : saved.city === 'blank' ? '&name=' + encodeURIComponent(saved.place || '') : (saved.place && REG[saved.city] && saved.place !== REG[saved.city].name ? '&cname=' + encodeURIComponent(saved.place) : '')) + '&autoload=1&play=1'; }));
     } else if (v === 'cities') {
