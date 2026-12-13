@@ -13,6 +13,7 @@ export async function geocode(q) {
   return (await r.json()).map(x => ({ lat: +x.lat, lon: +x.lon, name: x.display_name }));
 }
 
+export const LP = { bytes: 0 };
 async function overpass(bb) {
   const ql = `[out:json][timeout:50];(
  way["highway"~"^(${Object.keys(HW).join('|')})$"]${bb};
@@ -30,7 +31,8 @@ async function overpass(bb) {
       const ac = new AbortController(), to = setTimeout(() => ac.abort(), 75000);
       const r = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(ql), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: ac.signal }); clearTimeout(to);
       if (!r.ok) throw new Error('HTTP ' + r.status);
-      const d = JSON.parse(await r.text()); if (!Array.isArray(d.elements)) throw new Error(d.error || 'respuesta inválida');
+      let txt; if (r.body && r.body.getReader) { const rd = r.body.getReader(), parts = []; LP.bytes = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); LP.bytes += value.length; } const all = new Uint8Array(LP.bytes); let o = 0; for (const p of parts) { all.set(p, o); o += p.length; } txt = new TextDecoder().decode(all); } else txt = await r.text();
+      const d = JSON.parse(txt); if (!Array.isArray(d.elements)) throw new Error(d.error || 'respuesta inválida');
       return d;
     } catch (e) { errs.push(new URL(url).host + ': ' + (e.name === 'AbortError' ? 'timeout' : e.message)); }
   }
