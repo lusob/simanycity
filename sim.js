@@ -1,6 +1,6 @@
-import { LIB } from './landmarks.js?v=13';
-import { geocode, liveTile, blankTile, LP } from './live.js?v=13';
-import { tr, trn, LANG, LOC, localizeReg, applyDOM, setLang } from './i18n.js?v=13';
+import { LIB } from './landmarks.js?v=14';
+import { geocode, liveTile, blankTile, LP } from './live.js?v=14';
+import { tr, trn, LANG, LOC, localizeReg, applyDOM, setLang } from './i18n.js?v=14';
 import * as THREE from './vendor/three.module.js';
 const $ = id => document.getElementById(id);
 let N = 128, NN = N * N, NC = N / 16; const CELL = 16, CH = 16;
@@ -874,7 +874,7 @@ function setModal() {
   go('sQ', () => $('bQ').click()); go('sFx', () => { FXON = !FXON; localStorage.setItem('sac_fx', FXON ? 'on' : 'off'); document.body.classList.toggle('noanim', !FXON); }, 1); go('sSh', () => $('bSh').click(), 1); go('sNi', () => $('bNight').click(), 1); go('sCy', () => $('bCycle').click(), 1);
   go('sSv', () => $('bSave').click(), 1); go('sLd', () => $('bLoad').click()); go('sHm', () => $('bHome').click()); $('sHp').onclick = () => { closeModal(); openHelp(); }; $('sX').onclick = closeModal;
 }
-$('bSet').onclick = setModal; $('bShare').onclick = shareCity;
+$('bSet').onclick = setModal; { const lg = document.querySelector('#top .logo') || document.querySelector('.logo'); if (lg && !COVER) { lg.style.cursor = 'pointer'; lg.title = tr('Volver a la portada'); lg.onclick = () => { if (confirm(tr('¿Volver a la portada? Se pierde el progreso no guardado.'))) location.href = location.pathname; }; } } $('bShare').onclick = shareCity;
 
 // ================= feedback visual =================
 let FXON = localStorage.getItem('sac_fx') ? localStorage.getItem('sac_fx') !== 'off' : !matchMedia('(prefers-reduced-motion: reduce)').matches; document.body.classList.toggle('noanim', !FXON);
