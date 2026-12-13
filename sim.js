@@ -1,6 +1,6 @@
-import { LIB } from './landmarks.js?v=6';
-import { geocode, liveTile, blankTile } from './live.js?v=6';
-import { tr, trn, LANG, LOC, localizeReg, applyDOM, setLang } from './i18n.js?v=6';
+import { LIB } from './landmarks.js?v=7';
+import { geocode, liveTile, blankTile } from './live.js?v=7';
+import { tr, trn, LANG, LOC, localizeReg, applyDOM, setLang } from './i18n.js?v=7';
 import * as THREE from './vendor/three.module.js';
 const $ = id => document.getElementById(id);
 let N = 128, NN = N * N, NC = N / 16; const CELL = 16, CH = 16;
@@ -749,6 +749,7 @@ if (COVER) {
 #cover h4{margin:0 0 8px;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:#9fb4d8}
 #cover .srch{display:flex;gap:6px;margin-bottom:8px}#cover .srch input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid #ffffff33;background:#ffffff14;color:#fff;font-size:15px}#cover .srch button{padding:0 14px;border-radius:10px;border:1px solid #ffffff33;background:#2b6fd6;color:#fff;font-size:14px}#cover #cvName{width:100%;box-sizing:border-box;margin:0 0 8px;padding:9px 12px;border-radius:10px;border:1px solid #ffffff33;background:#ffffff14;color:#fff;font-size:14px}#cover #cvLoc{background:#ffffff1a;font-size:18px}
 #cover #cvRes button{display:block;width:100%;text-align:left;margin:0 0 4px;padding:8px 10px;border-radius:8px;border:1px solid #ffffff1c;background:#ffffff0f;color:#fff;font-size:12px}#cover #cvSel{margin:0 0 8px;font-size:13px;color:#bfe3ff}#cover #cvSel b{color:#fff}#cover #cvSel button{margin-left:8px;background:none;border:1px solid #fff4;color:#fff;border-radius:6px;padding:1px 8px}
+#cover .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 8px}#cover .quick .cc{padding:9px 2px;text-align:center}#cover .quick .cc b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}#cover .cvin{margin:0 0 8px}
 #cover .back{background:none;border:0;color:#9fc4ff;font-size:14px;padding:2px 0 8px;cursor:pointer}#cover .tgt{margin:0 0 8px;font-size:15px;color:#bfe3ff}#cover .tgt b{color:#fff}#cover .tgt small{display:block;font-size:12px;opacity:.8}#cover .cvin{width:100%;box-sizing:border-box;margin:8px 0 2px;padding:10px 12px;border-radius:10px;border:1px solid #ffffff33;background:#ffffff14;color:#fff;font-size:15px}#cover .mode{display:block;width:100%;margin:0 0 8px}#cover .modes .mode.d span,#cover .mode.d span{display:block!important;font-size:12px;margin-top:2px}
 #cover .cities{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:7px;padding:2px 2px 10px}
 #cover .cc{background:#ffffff0f;border:1px solid #ffffff1c;border-radius:10px;padding:8px 10px;text-align:left;color:#fff;cursor:pointer;transition:.15s}
@@ -791,12 +792,14 @@ body.cvon #top,body.cvon #tools,body.cvon #rcol,body.cvon #mini,body.cvon #tut,b
     for (const id in REG) { if (id === 'live' || id === 'blank') continue; const c = REG[id]; for (const [la, lo] of [c.center, ...Object.values(c.places), ...(c.landmarks || []).map(l => [l[0], l[1]])]) { const d = hav(r.lat, r.lon, la, lo); if (d < bd) { bd = d; best = id; } } }
     view('mode', bd <= 3000 ? { city: best, lat: r.lat, lon: r.lon, name: r.name } : { live: 1, lat: r.lat, lon: r.lon, name: r.name }, 'place');
   };
+  const quick = () => { const g = document.createElement('div'); g.className = 'quick'; for (const id of ['paris', 'nuevayork', 'londres', 'tokio'].filter(x => REG[x])) g.append(mk('cc', `<b>${REG[id].name}</b>`, () => { sel = id; view('mode', { city: id, name: REG[id].name }, 'home'); })); return g; };
   function view(v, t, from) {
     P.innerHTML = '';
     if (v === 'home') {
       P.append(
         row('📍', tr('Jugar en mi barrio'), tr('Busca una dirección o usa tu ubicación.'), () => view('place'), true),
-        row('🏙', tr('Elegir una ciudad famosa'), tr('17 ciudades con sus monumentos.'), () => view('cities')),
+        quick(),
+        row('🏙', tr('Más ciudades famosas'), tr('17 ciudades con sus monumentos.'), () => view('cities')),
         row('🌱', tr('Crear mi ciudad'), tr('Terreno en blanco con río y bosques.'), () => view('create')));
       if (saved) P.append(row('📂', tr('Continuar partida'), tr('Sigue donde lo dejaste') + (saved.city && REG[saved.city] ? ' · ' + REG[saved.city].name : ''), () => { localStorage.setItem('sac_city', saved.city || sel); location.search = '?city=' + (saved.city || sel) + (saved.city === 'live' ? '&live=' + saved.cen.join(',') + '&name=' + encodeURIComponent(saved.place || '') : saved.city === 'blank' ? '&name=' + encodeURIComponent(saved.place || '') : (saved.place && REG[saved.city] && saved.place !== REG[saved.city].name ? '&cname=' + encodeURIComponent(saved.place) : '')) + '&autoload=1&play=1'; }));
     } else if (v === 'cities') {
@@ -819,8 +822,9 @@ body.cvon #top,body.cvon #tools,body.cvon #rcol,body.cvon #mini,body.cvon #tut,b
     } else if (v === 'mode') {
       const h = document.createElement('div'); h.className = 'tgt'; h.innerHTML = '📍 <b></b>' + (t.live ? '<small></small>' : ''); h.querySelector('b').textContent = clean(t.name.split(',').slice(0, 2).join(',')); if (t.live) h.querySelector('small').textContent = tr('mapa generado en directo (experimental)');
       P.append(backB(from || 'home'), h,
+        nameBox(),
         row('🗺', tr('Distrito estratégico'), tr('Un barrio de 1,9 km desde cero con objetivos propios. Recomendado.'), () => goTarget(t, 'district'), true, true),
-        row('🏙', tr('Ciudad completa'), tr('Toda la zona ya construida. Haz que crezca sin arruinarla.'), () => goTarget(t, 'city'), false, true), nameBox());
+        row('🏙', tr('Ciudad completa'), tr('Toda la zona ya construida. Haz que crezca sin arruinarla.'), () => goTarget(t, 'city'), false, true));
     }
   }
   view('home');
